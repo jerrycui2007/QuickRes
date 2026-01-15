@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir \"c:\\\\CodingProjects\\\\QuickRes\" /a)",
+      "Bash(npx create-next-app:*)"
+    ]
+  }
+}
