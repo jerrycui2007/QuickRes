@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import { useAuth } from "@/components/auth/auth-provider";
 import { useMasterResume } from "@/hooks/use-master-resume";
 import { JobDescriptionInput } from "@/components/tailor/job-description-input";
 import { ResultView } from "@/components/tailor/result-view";
@@ -26,7 +25,6 @@ function TailorContent() {
   const [result, setResult] = useState<TailorResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
 
   const handleTailor = async () => {
     if (!masterResume.trim()) {
@@ -77,17 +75,14 @@ function TailorContent() {
   };
 
   const handleDownloadPDF = async () => {
-    if (!previewRef.current || !result) return;
+    if (!result) return;
 
     try {
       const { generatePDF } = await import("@/lib/latex/pdf-generator");
-      const previewElement = previewRef.current.querySelector(".latex-preview");
-      if (previewElement) {
-        await generatePDF(
-          previewElement as HTMLElement,
-          `resume-${result.companyName.toLowerCase().replace(/\s+/g, "-")}.pdf`
-        );
-      }
+      await generatePDF(
+        result.tailoredLatex,
+        `resume-${result.companyName.toLowerCase().replace(/\s+/g, "-")}.pdf`
+      );
     } catch (err) {
       console.error("PDF generation error:", err);
       setError("Failed to generate PDF. Try downloading the LaTeX file instead.");
@@ -113,7 +108,7 @@ function TailorContent() {
   // Show result view if we have a result
   if (result) {
     return (
-      <div ref={previewRef} className="h-[calc(100vh-4rem)]">
+      <div className="h-[calc(100vh-4rem)]">
         <ResultView
           tailoredLatex={result.tailoredLatex}
           jobTitle={result.jobTitle}

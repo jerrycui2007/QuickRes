@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { useHistory } from "@/hooks/use-history";
 import { HistoryList } from "@/components/history/history-list";
@@ -15,7 +15,6 @@ function HistoryContent() {
   const [selectedResume, setSelectedResume] = useState<GeneratedResume | null>(
     null
   );
-  const previewRef = useRef<HTMLDivElement>(null);
 
   const handleDownloadLatex = (resume: GeneratedResume) => {
     downloadLatex(
@@ -25,17 +24,14 @@ function HistoryContent() {
   };
 
   const handleDownloadPDF = async () => {
-    if (!previewRef.current || !selectedResume) return;
+    if (!selectedResume) return;
 
     try {
       const { generatePDF } = await import("@/lib/latex/pdf-generator");
-      const previewElement = previewRef.current.querySelector(".latex-preview");
-      if (previewElement) {
-        await generatePDF(
-          previewElement as HTMLElement,
-          `resume-${selectedResume.companyName.toLowerCase().replace(/\s+/g, "-")}.pdf`
-        );
-      }
+      await generatePDF(
+        selectedResume.tailoredLatex,
+        `resume-${selectedResume.companyName.toLowerCase().replace(/\s+/g, "-")}.pdf`
+      );
     } catch (err) {
       console.error("PDF generation error:", err);
     }
@@ -52,7 +48,7 @@ function HistoryContent() {
   // Show selected resume detail view
   if (selectedResume) {
     return (
-      <div ref={previewRef} className="h-[calc(100vh-4rem)]">
+      <div className="h-[calc(100vh-4rem)]">
         <ResultView
           tailoredLatex={selectedResume.tailoredLatex}
           jobTitle={selectedResume.jobTitle}
